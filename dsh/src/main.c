@@ -66,6 +66,7 @@ void cmdExecute(char *cmd){
         argc++;
         token = strtok(NULL, " \n");
     }
+    if(argc == 0) return;
     char **argv = malloc(sizeof(char*) * (argc + 1));
     argv[argc] = NULL;
     free(cmd_cpy);
@@ -82,7 +83,10 @@ void cmdExecute(char *cmd){
     }
 
     if(fork() == 0){
-        execvp(argv[0], argv);
+        if(execvp(argv[0], argv) == -1){
+            perror("dsh");
+            _exit(127);
+        }
     }
     siginfo_t info;
     waitid(P_ALL, 0, &info, WEXITED);

@@ -16,3 +16,6 @@
 *.debug
 /dsh/dsh
 /initproc/initproc
+
+#disk images
+*.qcow2
