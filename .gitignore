@@ -1,0 +1,18 @@
+# Upstream source trees
+/linux-2.6.35.14/
+/coreutils-8.7/
+
+# Generated rootfs and images
+/initramfs/
+/initramfs.cpio
+/initramfs.cpio.gz
+/usb_part.cat
+
+# Compiled objects and binaries
+*.o
+*.a
+*.so
+*.so.*
+*.debug
+/dsh/dsh
+/initproc/initproc
