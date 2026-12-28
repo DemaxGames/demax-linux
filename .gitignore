@@ -1,6 +1,7 @@
 # Upstream source trees
 /linux-2.6.35.14/
 /coreutils-8.7/
+/util-linux-ng-2.18/
 
 # Generated rootfs and images
 /initramfs/

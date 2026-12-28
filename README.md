@@ -79,7 +79,61 @@ make DESTDIR="$PWD/_install" install
 ```
 When staging dynamic binaries into initramfs/, copy the required .so libraries (including ld-linux-x86-64.so.2, libc.so.6, and libcap.so.2 if linked) into initramfs/lib/ and symlink lib64 -> lib and usr/lib -> ../lib so ld-linux finds them without /etc/ld.so.cache.
 
-## 3. Build initramfs
+## 3. Utils (util-linux-ng-2.18)
+Extract util-linux-ng-2.18 into the repository root and configure a dynamic build with gcc-4.9:
+
+```bash
+export ROOTFS=/tmp/demax-rootfs
+rm -rf "$ROOTFS"
+mkdir -p "$ROOTFS"
+
+make distclean 2>/dev/null || true
+
+./configure \
+  CC=gcc-4.9 \
+  --prefix=/usr \
+  --bindir=/bin \
+  --sbindir=/sbin \
+  --libdir=/lib \
+  --disable-nls \
+  --without-ncurses \
+  CPPFLAGS="-include sys/sysmacros.h" \
+  CFLAGS="-Os -pipe" \
+  LDFLAGS="-Wl,--as-needed"
+```
+
+compile and install insto staging ROOTFS using fakeroot
+
+
+```bash
+make -j"$(nproc)"
+fakeroot make DESTDIR="$ROOTFS" install
+```
+
+then  you can copy all the binaries and libraries into initramfs
+
+```bash
+mkdir -p /mnt/demax/bin /mnt/demax/lib
+
+cp -a \
+  "$ROOTFS"/bin/* \
+  "$ROOTFS"/sbin/* \
+  "$ROOTFS"/usr/bin/* \
+  "$ROOTFS"/usr/sbin/* \
+  /mnt/demax/bin/
+
+cp -a "$ROOTFS"/lib/*.so* /mnt/demax/lib/
+cp -a "$ROOTFS"/usr/lib/*.so* /mnt/demax/lib/ 2>/dev/null || true
+```
+
+you can strip files
+
+```bash
+find /mnt/demax/bin -maxdepth 1 -type f -exec strip --strip-unneeded {} + 2>/dev/null || true
+find /mnt/demax/lib -maxdepth 1 -type f -name '*.so*' -exec strip --strip-unneeded {} + 2>/dev/null || true
+```
+
+## 4. Build initramfs
 
 ```bash
 ./build.sh
