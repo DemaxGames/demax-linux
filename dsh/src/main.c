@@ -2,14 +2,8 @@
 #include <stdio.h>
 #include <string.h>
 #include <signal.h>
-#include <linux/reboot.h>
-#include <sys/reboot.h>
 #include <sys/mount.h>
 #include <sys/wait.h>
-#include <sys/stat.h>
-#include <errno.h>
-#include <fcntl.h>
-#include <termios.h>
 #include <stdlib.h>
 
 #include "intrinsics.h"

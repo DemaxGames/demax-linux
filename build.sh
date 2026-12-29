@@ -13,11 +13,25 @@ make -j8
 chmod +x dsh
 cd ..
 
+#let's make shutdown & reboot
+
+cd shutdown
+make
+chmod +x shutdown
+cd ..
+
+cd reboot
+make
+chmod +x reboot
+cd ..
+
 #let's make initramfs
 
 mkdir -p initramfs/bin
 cp initproc/initproc initramfs/init
 cp dsh/dsh initramfs/bin/dsh
+cp shutdown/shutdown initramfs/bin/shutdown
+cp reboot/reboot initramfs/bin/reboot
 cp -av --update=none coreutils-8.7/_install/bin/* initramfs/bin/
 strip initramfs/bin/* 2>/dev/null || true
 cd initramfs

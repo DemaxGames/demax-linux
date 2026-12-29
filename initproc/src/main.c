@@ -131,21 +131,27 @@ int main(void){
 
     for(volatile int i = 0; i == 0;){
         int status = 0;
+        if(got_sigint) {
+            got_sigint = 0;
+            systemReboot();
+        }
+        if(got_sigusr1) {
+            got_sigusr1 = 0;
+            systemShutdown();
+        }
         long reaped = wait4(-1, &status, 0, 0);
         if (reaped == shellPid) {
             write(STDERR_FILENO, "init: /bin/sh exited, respawning...\n", strlen("init: /bin/sh exited, respawning...\n"));
             shellPid = spawnShell();
         }
         if (reaped < 0) {
-            break;
-        }
-        if(got_sigint) {
-            got_sigint = 0;
-            systemShutdown();
-        }
-        if(got_sigusr1) {
-            got_sigusr1 = 0;
-            systemShutdown();
+            if (errno == EINTR)
+                continue;
+            if (errno == ECHILD) {
+                pause();
+                continue;
+            }
+            continue;
         }
     }
 }
